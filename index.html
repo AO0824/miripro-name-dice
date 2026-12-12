@@ -33,12 +33,8 @@ footer{text-align:center;color:#a99bbf;font-size:11px;margin:18px}
 <div id="result" class="result">？？？？？</div>
 <p id="hint" class="hint">スタートを押すとメンバーが決まり、名前の文字数分のサイコロが出るよ！</p>
 <button id="roll">🎲 ゲームスタート！</button>
-<div class="row">
-<button class="secondary" id="reveal">正解を発表！</button>
 <button class="secondary" id="next">次のメンバー</button>
-</div>
 <p class="hint" id="count">今回の振り直し：0回</p>
-<div id="answer" class="answer" hidden></div>
 </section>
 <section class="panel">
 <h2>📋 収録メンバー</h2>
@@ -57,15 +53,12 @@ const chars=s=>Array.from(s.replace(/[・°]/g,""));
 let target=-1,rolls=0,history=[];
 const $=id=>document.getElementById(id);
 function drawDice(values){$("dice").innerHTML=values.map(c=>`<div class="die">${c}</div>`).join("");}
-function start(){if(target<0){target=Math.floor(Math.random()*roster.length);rolls=0;$("answer").hidden=true;}
+function start(){if(target<0){target=Math.floor(Math.random()*roster.length);rolls=0;}
 const letters=chars(roster[target]);const values=letters.map(()=>letters[Math.floor(Math.random()*letters.length)]);
 drawDice(values);$("result").textContent=values.join("");rolls++;$("count").textContent=`今回の振り直し：${rolls}回`;$("hint").textContent=`${letters.length}個のサイコロ！各サイコロはこのメンバーの名前の文字からランダムに出るよ。`;}
-function reveal(){if(target<0){$("hint").textContent="先にゲームスタートを押してね！";return;}
-$("answer").hidden=false;$("answer").innerHTML=`<span>🎉 正解は…</span><strong>${roster[target]}</strong><span>${chars(roster[target]).length}文字・サイコロ ${chars(roster[target]).length}個</span>`;
-if(!history.some(x=>x.name===roster[target]&&x.rolls===rolls)){history.unshift({name:roster[target],rolls});history=history.slice(0,12);renderHistory();}}
-function next(){target=-1;rolls=0;$("answer").hidden=true;drawDice(["？"]);$("result").textContent="？？？？？";$("hint").textContent="次のメンバーに挑戦！ゲームスタートを押してね。";$("count").textContent="今回の振り直し：0回";}
+function next(){if(target>=0&&rolls>0){history.unshift({name:roster[target],rolls});history=history.slice(0,12);renderHistory();}target=-1;rolls=0;drawDice(["？"]);$("result").textContent="？？？？？";$("hint").textContent="次のメンバーに挑戦！ゲームスタートを押してね。";$("count").textContent="今回の振り直し：0回";}
 function render(){ $("members").innerHTML=roster.map((m,i)=>`<div class="member">${String(i+1).padStart(2,"0")}　${m}<small>${chars(m).length}個のサイコロ</small></div>`).join("");}
 function renderHistory(){$("history").innerHTML=history.length?history.map((h,i)=>`<div class="history"><span>${i+1}. ${h.name}</span><span>${h.rolls}回目</span></div>`).join(""):'<p class="hint">まだ記録はありません。</p>';}
-$("roll").addEventListener("click",start);$("reveal").addEventListener("click",reveal);$("next").addEventListener("click",next);
+$("roll").addEventListener("click",start);$("next").addEventListener("click",next);
 $("reset").addEventListener("click",()=>{next();history=[];renderHistory();});render();
 </script></body></html>
