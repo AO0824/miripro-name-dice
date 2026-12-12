@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17152b">
+<meta name="description" content="ののち沼診断。7つの質問であなたの応援スタイルを診断！">
+<title>ののち沼診断🎧🤍</title>
+<style>
+:root{color-scheme:dark;--bg:#111020;--panel:#211d39;--panel2:#2c2649;--ink:#fff;--muted:#c9c2e5;--pink:#ff9fcf;--lav:#b9a7ff;--line:#554b79}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:22px 14px 40px;background:radial-gradient(ellipse at 50% -10%,#49315f 0,#17152b 48%,#10101d 100%);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+main{max-width:720px;margin:auto}.hero,.panel{background:#211d39ed;border:1px solid var(--line);border-radius:24px;padding:clamp(18px,4vw,30px);box-shadow:0 16px 45px #05040d70}
+.hero{text-align:center;margin-bottom:16px}.tag{display:inline-block;border:1px solid #8c77b6;border-radius:99px;padding:5px 12px;color:#e8dcff;font-size:12px;letter-spacing:.08em}
+h1{font-size:clamp(27px,6vw,42px);line-height:1.25;margin:14px 0 8px}.lead{color:var(--muted);line-height:1.8;margin:0}.spark{color:var(--pink)}
+.panel{margin-top:14px}.progress-top{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:10px}.bar{height:8px;background:#403958;border-radius:20px;overflow:hidden;margin-bottom:22px}.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--lav));transition:width .25s}
+.qnum{color:var(--pink);font-size:13px;font-weight:700;letter-spacing:.12em}.question{font-size:clamp(19px,4vw,24px);line-height:1.55;margin:8px 0 18px}
+.answers{display:grid;gap:10px}.answer{width:100%;text-align:left;border:1px solid #5a5078;border-radius:15px;background:#30294b;color:var(--ink);padding:15px 16px;font:inherit;line-height:1.5;cursor:pointer;transition:.15s}.answer:hover,.answer:focus-visible{border-color:var(--pink);background:#403354;outline:none;transform:translateY(-1px)}
+button:focus-visible{outline:2px solid white;outline-offset:3px}.result{text-align:center}.result-icon{font-size:54px;margin:8px}.result h2{font-size:clamp(25px,5vw,34px);margin:8px 0;color:#ffd4e8}.result-desc{color:#e9dfff;font-weight:700;font-size:17px;line-height:1.7}.result p{line-height:1.9;color:#e4deef;text-align:left}.quote{border-left:3px solid var(--pink);padding:10px 14px;margin:20px 0;color:#ffd8ec;text-align:left;background:#ffffff08;border-radius:0 12px 12px 0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.primary,.secondary{flex:1;min-width:140px;border:0;border-radius:99px;padding:14px 18px;font:inherit;font-weight:700;cursor:pointer}.primary{background:linear-gradient(100deg,#ff9fcf,#c2aaff);color:#21152b}.secondary{background:#3b3457;color:#fff;border:1px solid #756992}.small{font-size:12px;color:#aaa2c4;line-height:1.7;text-align:center;margin:18px 0 0}.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <span class="tag">FAN-MADE PERSONALITY QUIZ</span>
+  <h1>ののち沼診断<br><span class="spark">🎧🤍</span></h1>
+  <p class="lead">〜あなたはどんなののの隊？〜<br>7つの質問に答えて、あなたの応援スタイルをチェック！</p>
+</header>
+<section class="panel" id="quiz">
+  <div class="progress-top"><span id="progress-label">QUESTION 1 / 7</span><span id="percent">14%</span></div>
+  <div class="bar"><span id="bar"></span></div>
+  <div class="qnum" id="qnum">QUESTION 01</div>
+  <h2 class="question" id="question"></h2>
+  <div class="answers" id="answers"></div>
+  <p class="small">直感で選んでOK！正解・不正解はないよ✨</p>
+</section>
+<section class="panel result hidden" id="result" aria-live="polite">
+  <div class="result-icon" id="result-icon"></div>
+  <span class="tag">YOUR NONO-TEAM TYPE</span>
+  <h2 id="result-name"></h2>
+  <div class="result-desc" id="result-desc"></div>
+  <div id="result-paragraphs"></div>
+  <div class="quote" id="result-quote"></div>
+  <div class="actions">
+    <button class="primary" id="share">結果をシェアする ✨</button>
+    <button class="secondary" id="restart">もう一度診断する ↻</button>
+  </div>
+  <p class="small">シェアすると、同じ診断ページとあなたの診断タイプを共有できます。</p>
+</section>
+<footer class="small">※ファンメイドの非公式診断です。音ノ乃ののさんご本人・所属先とは関係ありません。<br>楽しむためのエンタメ企画です🎧🤍</footer>
+</main>
+<script>
+const questions=[
+ {q:"ののちの配信通知が来た！最初にどうする？",a:[["即座に配信へGO！","rush"],["予定を確認して落ち着いて視聴","watch"],["SNSでみんなにもお知らせ！","social"],["アーカイブでじっくり楽しむ","song"]]},
+ {q:"歌枠で大好きな曲が流れ始めた！",a:[["コメント欄で盛り上がる！","rush"],["歌声や表現をじっくり聴く","song"],["好きな瞬間を記録したい","memory"],["あとで感想を投稿する","social"]]},
+ {q:"3Dののちが目の前で手を振ってきた！",a:[["全力で手を振り返す！","rush"],["スクショしたい！","memory"],["可愛さに静かに見守る","watch"],["動きや演出をじっくり見る","song"]]},
+ {q:"ののちが突然エゴサを始めた！",a:[["投稿を見つけてもらいたい！","social"],["見守りながら応援する","watch"],["配信で直接リアクション！","rush"],["見つけた投稿を大切に保存","memory"]]},
+ {q:"雑談配信で突然の大爆笑が起きた！",a:[["コメントでツッコミ！","rush"],["ののちの話し方や間が好き","watch"],["名場面として記憶に刻む","memory"],["笑い声や声の表情に注目","song"]]},
+ {q:"ののちに1曲リクエストできるなら？",a:[["Gigaの超かっこいい曲！","song"],["みんなで盛り上がれる曲","rush"],["思い出に残る大好きな曲","memory"],["ののちに似合う癒やしの曲","watch"]]},
+ {q:"最後に、ののちの魅力をひとつ選ぶなら？",a:[["可愛いところ！","watch"],["歌うとかっこいいギャップ！","song"],["面白くて楽しいところ！","rush"],["ファンとの距離の近さ！","social"]]}
+];
+const types={
+ rush:{name:"突撃・盛り上げ隊",icon:"🎉",desc:"通知ひとつで駆けつけ、可愛さとかっこよさを全力応援！",p:["配信を見つけた瞬間に迷わず飛び込み、好きな曲ではコメント欄まで熱くできるタイプ。楽しさを内側にしまわず、リアクションで場を明るくする応援スタイル！","その場の空気を一緒に作るのが得意。ののちの笑いにも歌にも全力で反応して、配信をもっと楽しくする盛り上げ役です。"],quote:"可愛さは全力で、盛り上がりはさらに全力で！"},
+ watch:{name:"癒やし・見守り隊",icon:"🤍",desc:"ののちの存在そのものを、あたたかく見守るタイプ。",p:["配信の空気や何気ない雑談を大切にする、穏やかな応援スタイル。無理せず自分のペースで楽しみながら、いつでも変わらない応援を届けます。","可愛いところに心をつかまれつつ、ののちが楽しそうにしている姿を見るのが何よりうれしい。安心感たっぷりの見守り隊です。"],quote:"いつだって、ここから楽しく見守ってるよ。"},
+ song:{name:"歌声・ギャップ研究隊",icon:"🎤",desc:"歌声の表現も選曲も、ののちのかっこよさを深掘り！",p:["歌枠では声の表情や曲ごとの雰囲気の違いに注目。可愛いトークから一転してクールに歌い上げる、そのギャップに惹かれるタイプです。","曲の魅力をじっくり味わい、好きな歌や表現を見つけるのが得意。音楽への愛と観察眼を持つ研究肌のののの隊！"],quote:"その一声、その一曲に、何度でも心を撃ち抜かれる。"},
+ social:{name:"エゴサ・発信隊",icon:"📣",desc:"好きの気持ちを言葉にして、ののちや仲間に届ける！",p:["配信の感想や好きな瞬間をSNSで共有したくなるタイプ。見つけてもらえたらうれしいし、ファン同士で盛り上がれるのも大きな楽しみ。","言葉にして応援の輪を広げる発信上手。何気ない投稿が誰かの楽しいきっかけになる、コミュニティのムードメーカーです。"],quote:"好きの気持ちは、発信した分だけ広がっていく！"},
+ memory:{name:"スクショ・思い出保存隊",icon:"📸",desc:"一瞬の表情も名場面も、大切な思い出として残したい！",p:["3D配信や印象的な場面を見逃したくない、思い出を大切にするタイプ。心に刺さった瞬間を覚えていたり、あとから振り返ったりするのが好き。","可愛さも面白さも、その瞬間ならではの魅力を見つけるのが得意。ののちとの楽しい時間を丁寧に集める記録係です。"],quote:"その瞬間のときめきは、何度だって宝物。"}
+};
+let step=0, scores={rush:0,watch:0,song:0,social:0,memory:0}, finalType=null;
+const $=id=>document.getElementById(id);
+function render(){
+ const q=questions[step];$("progress-label").textContent="QUESTION "+(step+1)+" / 7";$("percent").textContent=Math.round((step+1)/7*100)+"%";$("bar").style.width=((step+1)/7*100)+"%";$("qnum").textContent="QUESTION "+String(step+1).padStart(2,"0");$("question").textContent=q.q;
+ $("answers").innerHTML="";
+ q.a.forEach(([label,type])=>{const b=document.createElement("button");b.className="answer";b.textContent=label;b.addEventListener("click",()=>choose(type));$("answers").appendChild(b)});
+}
+function choose(type){scores[type]++;step++;if(step<questions.length)render();else showResult()}
+function showResult(){
+ finalType=Object.keys(scores).sort((a,b)=>scores[b]-scores[a])[0];
+ const t=types[finalType];$("quiz").classList.add("hidden");$("result").classList.remove("hidden");$("result-icon").textContent=t.icon;$("result-name").textContent=t.name;$("result-desc").textContent=t.desc;$("result-quote").textContent="「"+t.quote+"」";
+ $("result-paragraphs").innerHTML="";t.p.forEach(p=>{const el=document.createElement("p");el.textContent=p;$("result-paragraphs").appendChild(el)});
+ const url=new URL(location.href);url.searchParams.set("type",finalType);history.replaceState(null,"",url);window.scrollTo({top:0,behavior:"smooth"});
+}
+function restart(){step=0;scores={rush:0,watch:0,song:0,social:0,memory:0};finalType=null;const u=new URL(location.href);u.searchParams.delete("type");history.replaceState(null,"",u);$("result").classList.add("hidden");$("quiz").classList.remove("hidden");render();window.scrollTo({top:0,behavior:"smooth"})}
+$("restart").addEventListener("click",restart);
+$("share").addEventListener("click",async()=>{const t=types[finalType],url=new URL(location.href);url.searchParams.set("type",finalType);const data={title:"ののち沼診断🎧🤍",text:"診断結果は「"+t.name+"」！\nあなたはどんなののの隊？",url:url.href};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(data.text+"\n"+url.href);$("share").textContent="コピーしたよ！ ✓"}}catch(e){if(e.name!=="AbortError"){$("share").textContent="共有できなかったみたい"}}});
+const shared=new URLSearchParams(location.search).get("type");if(shared&&types[shared]){finalType=shared;step=7;scores[shared]=1;showResult()}else render();
+</script>
+</body>
+</html>
