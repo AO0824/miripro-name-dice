@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#211b39">
+<title>ミリプロ・フルネームサイコロ DX</title>
+<style>
+:root{color-scheme:dark;--bg:#171326;--panel:#241d3c;--panel2:#30264c;--ink:#fff;--muted:#c9bce8;--accent:#bba2ff;--green:#39a879}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#382858 0,#171326 55%);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;min-height:100vh;padding:24px 14px}
+main{max-width:760px;margin:auto}.hero,.panel{background:rgba(36,29,60,.94);border:1px solid #574875;border-radius:22px;padding:22px;box-shadow:0 14px 40px #09061266}
+h1{text-align:center;font-size:clamp(25px,6vw,38px);margin:0 0 5px}.sub{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.13em;margin-bottom:20px}
+.pill{display:block;width:max-content;margin:0 auto 18px;border:1px solid #8c76c0;border-radius:99px;padding:5px 12px;color:#e1d5ff;font-size:12px}
+.dice{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin:18px auto}.die{width:clamp(48px,10vw,64px);height:clamp(48px,10vw,64px);display:grid;place-items:center;background:#fff;color:#38265f;border-radius:13px;font-size:clamp(25px,5vw,34px);font-weight:800;box-shadow:0 4px 0 #b8a9d2}
+.result{text-align:center;font-size:clamp(24px,6vw,36px);font-weight:800;letter-spacing:.06em;min-height:48px;overflow-wrap:anywhere}
+.hint{text-align:center;color:var(--muted);font-size:13px}
+button{border:0;border-radius:13px;padding:14px 18px;font-size:16px;font-weight:750;cursor:pointer;background:var(--green);color:#fff;width:100%;margin-top:12px}
+button.secondary{background:var(--panel2);border:1px solid #78649c}button:active{transform:translateY(1px)}
+.row{display:flex;gap:10px}.row button{flex:1}
+.panel{margin-top:16px}.panel h2{font-size:18px;margin:0 0 12px}.answer{background:#35294f;border-radius:15px;text-align:center;padding:18px;margin-top:12px}.answer strong{display:block;font-size:27px;margin:7px 0}
+.member-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.member{background:#30264c;border-radius:11px;padding:10px 12px;font-size:14px}.member small{display:block;color:var(--muted);margin-top:3px}
+.history{display:flex;justify-content:space-between;border-bottom:1px solid #514469;padding:9px 2px;font-size:14px}
+footer{text-align:center;color:#a99bbf;font-size:11px;margin:18px}
+</style>
+</head>
+<body><main>
+<section class="hero">
+<h1>🎲 ミリプロ・名前サイコロ DX</h1>
+<div class="sub">MILLION PRODUCTION · FULL NAME DICE</div>
+<span class="pill">ALL MEMBER CHALLENGE</span>
+<div id="dice" class="dice" aria-live="polite"><div class="die">？</div></div>
+<div id="result" class="result">？？？？？</div>
+<p id="hint" class="hint">スタートを押すとメンバーが決まり、名前の文字数分のサイコロが出るよ！</p>
+<button id="roll">🎲 ゲームスタート！</button>
+<div class="row">
+<button class="secondary" id="reveal">正解を発表！</button>
+<button class="secondary" id="next">次のメンバー</button>
+</div>
+<p class="hint" id="count">今回の振り直し：0回</p>
+<div id="answer" class="answer" hidden></div>
+</section>
+<section class="panel">
+<h2>📋 収録メンバー</h2>
+<div id="members" class="member-grid"></div>
+</section>
+<section class="panel">
+<h2>🏆 チャレンジ履歴</h2>
+<div id="history"><p class="hint">まだ記録はありません。</p></div>
+<button class="secondary" id="reset">↻ ゲーム・履歴をリセット</button>
+</section>
+<footer>ファンメイドの非公式ミニゲームです。所属・メンバー情報は変更される場合があります。</footer>
+</main>
+<script>
+const roster=["甘狼このみ","音ノ乃のの","あくび・でもんすぺーど","音ノ瀬らこ","ゆらぎゆら","小廻こま","眠雲ツクリ","雨夜リズ","虹深°ぬふ","夕霧レイ","鹿乃まほろ","海琳あおい","旋風マヨイ"];
+const chars=s=>Array.from(s.replace(/[・°]/g,""));
+let target=-1,rolls=0,history=[];
+const $=id=>document.getElementById(id);
+function drawDice(values){$("dice").innerHTML=values.map(c=>`<div class="die">${c}</div>`).join("");}
+function start(){if(target<0){target=Math.floor(Math.random()*roster.length);rolls=0;$("answer").hidden=true;}
+const letters=chars(roster[target]);const values=letters.map(()=>letters[Math.floor(Math.random()*letters.length)]);
+drawDice(values);$("result").textContent=values.join("");rolls++;$("count").textContent=`今回の振り直し：${rolls}回`;$("hint").textContent=`${letters.length}個のサイコロ！各サイコロはこのメンバーの名前の文字からランダムに出るよ。`;}
+function reveal(){if(target<0){$("hint").textContent="先にゲームスタートを押してね！";return;}
+$("answer").hidden=false;$("answer").innerHTML=`<span>🎉 正解は…</span><strong>${roster[target]}</strong><span>${chars(roster[target]).length}文字・サイコロ ${chars(roster[target]).length}個</span>`;
+if(!history.some(x=>x.name===roster[target]&&x.rolls===rolls)){history.unshift({name:roster[target],rolls});history=history.slice(0,12);renderHistory();}}
+function next(){target=-1;rolls=0;$("answer").hidden=true;drawDice(["？"]);$("result").textContent="？？？？？";$("hint").textContent="次のメンバーに挑戦！ゲームスタートを押してね。";$("count").textContent="今回の振り直し：0回";}
+function render(){ $("members").innerHTML=roster.map((m,i)=>`<div class="member">${String(i+1).padStart(2,"0")}　${m}<small>${chars(m).length}個のサイコロ</small></div>`).join("");}
+function renderHistory(){$("history").innerHTML=history.length?history.map((h,i)=>`<div class="history"><span>${i+1}. ${h.name}</span><span>${h.rolls}回目</span></div>`).join(""):'<p class="hint">まだ記録はありません。</p>';}
+$("roll").addEventListener("click",start);$("reveal").addEventListener("click",reveal);$("next").addEventListener("click",next);
+$("reset").addEventListener("click",()=>{next();history=[];renderHistory();});render();
+</script></body></html>
